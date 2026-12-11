@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoloDisc Studio — Windows / Linux</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui, sans-serif; }
+  header { padding:10px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; } header span { color:var(--muted); font-size:12px; }
+  main { display:grid; grid-template-columns: 460px 1fr; gap:0; min-height: calc(100vh - 53px); }
+  section { padding:14px 16px; }
+  #stage { border-left:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:8px; }
+  canvas { background:#000; border-radius:50%; border:1px solid var(--line); max-width:min(92%, 560px); }
+  label { display:block; margin:10px 0 2px; color:var(--muted); font-size:12px; }
+  select, input[type=number], input[type=text] { width:100%; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  input[type=range] { width:100%; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  button { background:#238636; color:#fff; border:0; border-radius:6px; padding:8px 12px; cursor:pointer; margin:4px 4px 4px 0; }
+  button.secondary { background:#30363d; } button:disabled { opacity:.45; cursor:default; }
+  pre { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:10px; white-space:pre-wrap; word-break:break-word; font-size:12px; max-height:220px; overflow:auto; }
+  #status { color:var(--muted); font-size:12px; min-height:18px; }
+  .note { color:var(--muted); font-size:12px; }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; } #stage { border-left:0; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><h1>HoloDisc Studio</h1><span>Windows / Linux — cross-platform port of the macOS Metal studio</span><span id="platformBadge"></span></header>
+<main>
+  <section id="controls">
+    <div class="row">
+      <div><label>Project title</label><input id="title" type="text" value="Untitled HoloDisc"></div>
+      <div><label>3D model</label><select id="model"><option value="star">Star #b3d</option><option value="crystal">Crystal</option><option value="torus">Torus</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Render style</label><select id="renderStyle"><option value="sculpted3D">3D Sculpted</option><option value="stereoParallax3D">3D Stereo</option><option value="crispHologram">2D Crisp</option></select></div>
+      <div><label>Views: <output id="viewsOut">16</output></label><input id="views" type="range" min="4" max="32" step="1" value="16"></div>
+    </div>
+    <div class="row">
+      <div><label>Brilliance: <output id="brillianceOut">1.00</output></label><input id="brilliance" type="range" min="0" max="1" step="0.05" value="1"></div>
+      <div><label>Light elevation °: <output id="elevationOut">35</output></label><input id="elevation" type="range" min="5" max="80" step="1" value="35"></div>
+    </div>
+    <div class="row">
+      <div><label>Tilt / spin °: <output id="tiltOut">0</output></label><input id="tilt" type="range" min="0" max="360" step="1" value="0"></div>
+      <div><label>Clusters (ISO size)</label><select id="clusters"><option value="64">64 — 4 MiB test</option><option value="1024">1024 — 64 MiB</option><option value="2048">2048 — 128 MiB</option></select></div>
+    </div>
+    <label>Reference image (2D relief preview)</label>
+    <input id="imageFile" type="file" accept="image/*">
+    <p class="note">Image preview maps the picture onto the disc annulus as a relief preview. ISO encode uses the selected 3D model; image-to-relief encode via depth estimation is a future step (Core ML → ONNX Runtime, see docs/LINUX.md).</p>
+    <div>
+      <button id="saveProject">Save project…</button>
+      <button id="openProject" class="secondary">Open project…</button>
+      <button id="exportIso">Export ISO…</button>
+    </div>
+    <h2 style="font-size:14px;margin:16px 0 4px">Burn</h2>
+    <div id="drives"><span class="note">Detecting drives…</span></div>
+    <label><input id="dryRun" type="checkbox" checked> Dry-run / simulation (default — no disc is written)</label>
+    <div><button id="burnBtn" class="secondary">Show burn command</button></div>
+    <pre id="burnOut">Burn commands will appear here.</pre>
+    <p id="status"></p>
+  </section>
+  <section id="stage">
+    <canvas id="disc" width="560" height="560"></canvas>
+    <div id="fieldInfo" class="note"></div>
+    <pre id="log">Ready.</pre>
+  </section>
+</main>
+<script src="./renderer.js"></script>
+</body>
+</html>
