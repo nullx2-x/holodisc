@@ -1,0 +1,23 @@
+{
+  "name": "holodisc-linux",
+  "version": "2.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "HoloDisc Studio for Linux \u2014 Electron desktop app reusing the TypeScript BD-R/DVD-R encoder core (core/optical) and the Linux platform layer (core/platform).",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build-main.mjs && node scripts/bundle-renderer.mjs && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "start": "electron dist/main.js",
+    "start:web": "node dist/server.js",
+    "pack": "electron-builder --dir",
+    "dist:linux": "electron-builder --linux AppImage deb --x64"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.0",
+    "typescript": "~5.9.3"
+  }
+}
