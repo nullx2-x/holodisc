@@ -29,6 +29,7 @@ holodisc/
 ├── apps/
 │   ├── macos/            # Native macOS Studio (Swift 6, SwiftUI, Metal, IOKit SCSI, Live Activities, holodisc-mcp)
 │   ├── windows/          # Native Windows Studio (Tauri v2, WebGL2 preview, Rust Win32 SCSI SPTI burner)
+│   ├── linux/            # Linux Studio (Electron, core/platform Linux drives & burn tools)
 │   └── ios/              # Planned iOS companion sharing HoloDiscCore from apps/macos/
 └── docs/                 # Multi-platform architecture and optical physics docs
 ```
@@ -85,6 +86,21 @@ npm run tauri dev
 ```
 
 Build `.msi` and `.exe` (NSIS) installers with `npm run tauri build`. See [apps/windows/README.md](apps/windows/README.md) and [docs/DVD_VS_BLURAY.md](docs/DVD_VS_BLURAY.md).
+
+### Linux Studio (`apps/linux/`)
+
+Requires Node.js 22+:
+
+```bash
+cd apps/linux
+npm install
+npm run build
+npm start            # Electron app (or: npm run start:web)
+```
+
+The CLI also runs on Linux as above (`npm run holodisc -- drives` lists
+optical drives and burn tools via `core/platform/`). See
+[docs/LINUX.md](docs/LINUX.md) for the Linux port notes and limitations.
 
 ---
 
