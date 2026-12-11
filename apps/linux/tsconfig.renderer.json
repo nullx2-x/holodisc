@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "types": [],
+    "rootDir": "../.."
+  },
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/renderer.ts",
+    "src/project.ts",
+    "../../core/optical/multiview.ts",
+    "../../core/optical/optics.ts",
+    "../../core/optical/gratingSolver.ts",
+    "../../core/optical/params.ts"
+  ]
+}
