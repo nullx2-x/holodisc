@@ -22,6 +22,7 @@ import {
   type MediaPosition,
 } from "../core/optical/isoWriter";
 import { CHANNEL_BIT_LENGTH_NM, PAYLOAD_BYTES_PER_CLUSTER } from "../core/optical/params";
+import { currentPlatform, defaultDrivePath, detectBurnTools, listOpticalDrives } from "../core/platform/index";
 
 type Flags = Record<string, string | boolean | string[]>;
 const REPEATABLE = new Set(["media"]);
@@ -135,7 +136,7 @@ function collectMedia(paths: string[]): MediaFileInput[] {
     const st = statSync(abs);
     if (st.isDirectory()) {
       for (const name of readdirSync(abs).sort()) {
-        if (name === ".DS_Store") continue;
+        if (name === ".DS_Store" || name === "Thumbs.db" || name === "desktop.ini") continue;
         walk(join(abs, name), `${disc}/${name}`);
       }
     } else if (st.isFile()) {
@@ -188,6 +189,33 @@ function printBands(plan: IsoPlan): void {
   );
 }
 
+/** Platform default for --drive (Linux /dev/sr0, macOS /dev/disk2, Windows: first enumerated drive). */
+function driveDefault(): string {
+  const fixed = defaultDrivePath(currentPlatform());
+  if (fixed) return fixed;
+  return listOpticalDrives()[0]?.path ?? "E:";
+}
+
+function drives(): void {
+  const platform = currentPlatform();
+  const found = listOpticalDrives(platform);
+  const tools = detectBurnTools(platform);
+  console.log(`HoloDisc optical drives (${platform}):`);
+  if (found.length === 0) {
+    console.log("  (none detected — dry-run / ISO export only)");
+  }
+  for (const d of found) {
+    console.log(`  ${d.path}${d.rawPath ? `  raw: ${d.rawPath}` : ""}${d.model ? `  ${d.model}` : ""}${d.blurayCapable ? "  [BD]" : ""}`);
+  }
+  const toolList = Object.entries(tools)
+    .map(([k, v]) => `${k}=${v ? "yes" : "no"}`)
+    .join(" · ");
+  console.log(`  Burn tools: ${toolList}`);
+  console.log(`  Default --drive: ${driveDefault()}`);
+  if (platform === "win32") console.log("  Windows burning: use HoloDisc Studio for Windows (apps/windows, native SPTI).");
+  if (platform === "darwin") console.log("  macOS burning: use HoloDisc for macOS (apps/macos, native IOKit SCSI).");
+}
+
 function printBurn(out: string, drive: string): void {
   const burn = buildBurnCommands(out, drive);
   console.log("  Burn (HoloDisc for macOS via native IOKit SCSI, or Linux xorriso / cdrskin):");
@@ -220,7 +248,7 @@ async function calibrate(flags: Flags): Promise<void> {
     );
   }
   verifyIso(out);
-  printBurn(out, str(flags, "drive", "/dev/sr0"));
+  printBurn(out, str(flags, "drive", driveDefault()));
 }
 
 async function encode(flags: Flags): Promise<void> {
@@ -257,13 +285,14 @@ async function encode(flags: Flags): Promise<void> {
   console.log(`  Cluster = ${PAYLOAD_BYTES_PER_CLUSTER} B payload; design radius compressed onto the ${media.length ? "hologram" : "covered"} band`);
   printBands(plan);
   verifyIso(out, plan.metadataClusters);
-  printBurn(out, str(flags, "drive", "/dev/sr0"));
+  printBurn(out, str(flags, "drive", driveDefault()));
 }
 
 const HELP = `HoloDisc — Blu-ray & DVD-R 3D hologram forge
 
 Usage:
   holodisc spectrum  [--byte 0xAA | --hex 0B72]
+  holodisc drives
   holodisc calibrate [--format bdr|dvdr] [--clusters N] [--out path.iso] [--drive /dev/sr0]
   holodisc encode    [--format bdr|dvdr] [--model star|crystal|torus | --obj file.obj] [--views N]
                      [--clusters N | --full-disc] [--rmin 24] [--rmax 58] [--elevation 35]
@@ -280,6 +309,7 @@ Usage:
 async function main(): Promise<void> {
   const { command, flags } = parseArgs(process.argv.slice(2));
   if (command === "spectrum") spectrum(flags);
+  else if (command === "drives") drives();
   else if (command === "calibrate") await calibrate(flags);
   else if (command === "encode") await encode(flags);
   else {
