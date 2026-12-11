@@ -11,3 +11,5 @@ apps/macos/**/*.xcodeproj/project.xcworkspace/xcuserdata/
 apps/windows/dist/
 apps/windows/node_modules/
 apps/windows/src-tauri/target/
+apps/linux/dist/
+apps/linux/release/
