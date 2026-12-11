@@ -1,0 +1,16 @@
+appId: app.holodisc.studio.linux
+productName: HoloDisc Studio
+copyright: Copyright © 2026 HoloDisc contributors (Apache-2.0)
+directories:
+  output: release
+files:
+  - dist/**
+  - package.json
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Graphics
+  icon: ../macos/docs/media/holodisc-icon.png
+deb:
+  depends: [libgtk-3-0, libnss3, libxss1, libasound2]
